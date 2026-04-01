@@ -1,0 +1,17 @@
+--- glpi-agent-1.17/etc/agent.cfg.orig	2024-01-01 00:00:00.000000000 +0100
++++ glpi-agent-1.17/etc/agent.cfg	2024-01-01 00:00:00.000000000 +0100
+@@ -131,13 +131,13 @@
+ #
+
+ # Logger backend, either Stderr, File or Syslog (Stderr)
+-logger = stderr
++logger = syslog
+ # log file
+ #logfile = /var/log/glpi-agent.log
+ # maximum log file size, in MB
+ #logfile-maxsize = 0
+ # Syslog facility
+-logfacility = LOG_USER
++logfacility = LOG_DAEMON
+ # Use color in the console
+ color = 0

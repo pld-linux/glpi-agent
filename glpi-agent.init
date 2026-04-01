@@ -1,0 +1,89 @@
+#!/bin/sh
+#
+# glpi-agent	GLPI Agent (inventory and management)
+#
+# chkconfig:	345 90 10
+# description:	GLPI Agent for hardware/software inventory
+# processname:	glpi-agent
+#
+### BEGIN INIT INFO
+# Provides:		glpi-agent
+# Required-Start:	$network $syslog
+# Required-Stop:	$network $syslog
+# Default-Start:
+# Default-Stop:
+# Short-Description:	GLPI inventory agent
+# Description:		GLPI Agent for hardware and software inventory
+### END INIT INFO
+
+# Source function library
+. /etc/rc.d/init.d/functions
+
+# Get sysconfig
+[ -f /etc/sysconfig/glpi-agent ] && . /etc/sysconfig/glpi-agent
+
+AGENT=/usr/bin/glpi-agent
+PIDFILE=/var/run/glpi-agent.pid
+
+start() {
+	# Check if the service is already running?
+	if [ -f /var/lock/subsys/glpi-agent ]; then
+		msg_already_running "GLPI Agent"
+		return
+	fi
+
+	msg_starting "GLPI Agent"
+	daemon --pidfile $PIDFILE $AGENT --daemon $OPTIONS
+	RETVAL=$?
+	[ $RETVAL -eq 0 ] && touch /var/lock/subsys/glpi-agent
+}
+
+stop() {
+	if [ ! -f /var/lock/subsys/glpi-agent ]; then
+		msg_not_running "GLPI Agent"
+		return
+	fi
+
+	msg_stopping "GLPI Agent"
+	killproc --pidfile $PIDFILE glpi-agent
+	rm -f /var/lock/subsys/glpi-agent
+}
+
+condrestart() {
+	if [ ! -f /var/lock/subsys/glpi-agent ]; then
+		msg_not_running "GLPI Agent"
+		RETVAL=$1
+		return
+	fi
+
+	stop
+	start
+}
+
+case "$1" in
+  start)
+	start
+	;;
+  stop)
+	stop
+	;;
+  restart)
+	stop
+	start
+	;;
+  try-restart)
+	condrestart 0
+	;;
+  force-reload)
+	condrestart 7
+	;;
+  status)
+	status --pidfile $PIDFILE glpi-agent
+	RETVAL=$?
+	;;
+  *)
+	msg_usage "$0 {start|stop|restart|try-restart|force-reload|status}"
+	exit 3
+	;;
+esac
+exit $RETVAL
